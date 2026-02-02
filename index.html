@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI PREMIUM CASINO | ADMIN CONTROL</title>
+    <style>
+        :root { --gold: #fcc201; --dark: #0a0c10; --card: #161b22; --green: #00ff88; --red: #ff4d4d; }
+        body { background: var(--dark); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; }
+        
+        /* UI Components */
+        .header { background: #111; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); sticky: top; }
+        .wallet-display { background: #000; padding: 8px 15px; border-radius: 20px; border: 1px solid var(--gold); color: var(--gold); font-weight: bold; }
+        
+        /* Game Grid */
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px; }
+        .game-box { background: var(--card); border-radius: 12px; height: 140px; position: relative; border: 1px solid #333; overflow: hidden; text-align: center; }
+        .game-box img { width: 100%; height: 75%; object-fit: cover; }
+        .game-box span { display: block; padding: 5px; font-size: 12px; font-weight: bold; background: rgba(0,0,0,0.8); }
+
+        /* Admin & UI Layers */
+        .layer { display: none; position: fixed; inset: 0; background: var(--dark); z-index: 500; overflow-y: auto; padding: 20px; }
+        .active { display: block; }
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        
+        /* Admin Dashboard Stats */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-card { background: #1a1f26; padding: 15px; border-radius: 10px; border-left: 4px solid var(--gold); }
+    </style>
+</head>
+<body>
+
+<div id="login-layer" class="layer active" style="z-index: 1000; display: flex; align-items: center; justify-content: center;">
+    <div style="background: var(--card); padding: 30px; border-radius: 20px; border: 1px solid var(--gold); width: 80%;">
+        <h2 style="color: var(--gold); text-align: center;">VIP SIGNUP</h2>
+        <input type="tel" id="u-phone" placeholder="মোবাইল নম্বর লিখুন" style="width:90%; padding:15px; margin-bottom:15px; border-radius:10px;">
+        <div id="otp-view" style="display:none; text-align:center;">
+            <p style="color:var(--green)">AI সিকিউরিটি ওটিপি: <b id="ai-otp-val" style="font-size:25px;"></b></p>
+            <input type="number" id="u-otp" placeholder="ওটিপি দিন" style="width:90%; padding:15px; margin-bottom:15px;">
+        </div>
+        <button class="btn" style="background: var(--gold);" onclick="processLogin()" id="log-btn">লগইন করুন</button>
+    </div>
+</div>
+
+<div id="main-layer" class="layer">
+    <div class="header">
+        <div onclick="showLayer('admin-layer')" style="cursor:pointer;">⚙️ Admin</div>
+        <div class="wallet-display">₹<span id="user-bal">0.00</span></div>
+    </div>
+
+    <div style="padding: 15px; background: linear-gradient(to right, #1a1a1a, #000); border-radius: 10px; margin: 10px;">
+        <h3 style="margin:0; color:var(--gold);">🔥 সুপার অফার!</h3>
+        <p style="font-size:12px; margin:5px 0;">প্রথম ডিপোজিটে ১০০% ক্যাশব্যাক পান।</p>
+    </div>
+
+    <div class="game-grid">
+        <div class="game-box" onclick="playGame('Aviator')"><img src="https://placehold.co/200x150/000/ffd700?text=AVIATOR"><span>🛫 Aviator</span></div>
+        <div class="game-box" onclick="playGame('Teen Patti')"><img src="https://placehold.co/200x150/000/ff4d4d?text=TEEN+PATTI"><span>🃏 Teen Patti</span></div>
+        <div class="game-box" onclick="playGame('Dragon Tiger')"><img src="https://placehold.co/200x150/000/2563eb?text=DRAGON+TIGER"><span>🐯 Dragon vs Tiger</span></div>
+        <div class="game-box" onclick="playGame('Color Trade')"><img src="https://placehold.co/200x150/000/00ff88?text=COLOR+TRADE"><span>🔴 Color Trade</span></div>
+        <div class="game-box" onclick="playGame('Ludo AI')"><img src="https://placehold.co/200x150/000/9333ea?text=LUDO"><span>🎲 Ludo AI</span></div>
+        <div class="game-box" onclick="playGame('Slots')"><img src="https://placehold.co/200x150/000/f97316?text=SLOTS"><span>🎰 777 Slots</span></div>
+    </div>
+
+    <div style="padding: 15px;">
+        <button class="btn" style="background: var(--gold); color:#000;" onclick="showLayer('recharge-layer')">ডিপোজিট (টাকা অ্যাড)</button>
+        <button class="btn" style="background: #fff; color:#000; margin-top:10px;" onclick="alert('উইথড্র করার জন্য নূন্যতম ৫০০ টাকা লাগবে।')">উইথড্র (টাকা তুলুন)</button>
+    </div>
+</div>
+
+<div id="admin-layer" class="layer">
+    <div style="display:flex; justify-content:space-between;">
+        <h2>Admin Dashboard</h2>
+        <button onclick="showLayer('main-layer')" style="background:red; color:white; border:none; padding:10px;">Close</button>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">Total Deposit<br><b id="admin-total-dep">₹0</b></div>
+        <div class="stat-card">Total Profit<br><b id="admin-profit" style="color:var(--green)">₹0</b></div>
+    </div>
+
+    <div style="background:var(--card); padding:15px; border-radius:10px;">
+        <h4>Settings</h4>
+        <label>Admin UPI ID:</label>
+        <input type="text" id="admin-upi-input" value="jayantakirtania410@okaxis" style="width:90%; padding:10px; margin-bottom:10px;">
+        <button class="btn" style="background:var(--green); color:black;" onclick="saveSettings()">Save Settings</button>
+    </div>
+
+    <div style="background:var(--card); padding:15px; border-radius:10px; margin-top:20px;">
+        <h4>Manual Recharge User</h4>
+        <input type="tel" id="target-phone" placeholder="User Phone Number" style="width:90%; padding:10px;">
+        <input type="number" id="add-amt" placeholder="Amount (৳)" style="width:90%; padding:10px; margin-top:10px;">
+        <button class="btn" style="background:var(--gold); color:black;" onclick="adminAddMoney()">Recharge User</button>
+    </div>
+</div>
+
+<div id="recharge-layer" class="layer">
+    <button onclick="showLayer('main-layer')" style="background:none; border:none; color:white;">← Back</button>
+    <h2 style="text-align:center;">Select Amount</h2>
+    <div class="game-grid" id="recharge-btns">
+        </div>
+    <div style="background:var(--card); padding:15px; margin-top:20px; border-radius:10px; text-align:center;">
+        <p>UPI ID: <b id="display-upi">...</b></p>
+        <button class="btn" style="background:var(--green); color:black;" onclick="completePayment()">Pay Now</button>
+    </div>
+</div>
+
+<script>
+    // --- APP DATA ---
+    let state = {
+        user: { phone: "", balance: 2.0 }, // ₹2 Bonus
+        admin: { upi: "jayantakirtania410@okaxis", totalProfit: 0, totalLoss: 0, totalDeposit: 0 },
+        tempOtp: ""
+    };
+
+    // --- NAVIGATION ---
+    function showLayer(id) {
+        document.querySelectorAll('.layer').forEach(l => l.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // --- LOGIN LOGIC ---
+    function processLogin() {
+        let phone = document.getElementById('u-phone').value;
+        if(phone.length < 10) return alert("Phone number error!");
+
+        if(!state.tempOtp) {
+            state.tempOtp = Math.floor(1000 + Math.random() * 9000).toString();
+            document.getElementById('ai-otp-val').innerText = state.tempOtp;
+            document.getElementById('otp-view').style.display = 'block';
+            document.getElementById('log-btn').innerText = "VERIFY OTP";
+        } else {
+            if(document.getElementById('u-otp').value === state.tempOtp) {
+                state.user.phone = phone;
+                showLayer('main-layer');
+                updateUI();
+            } else { alert("Wrong OTP!"); }
+        }
+    }
+
+    // --- GAME AI (80% PROFIT LOGIC) ---
+    function playGame(name) {
+        alert("গেমটি ওপেন হচ্ছে: " + name + "\nবেট প্লেস করলে তবেই ব্যালেন্স কাটবে।");
+        let bet = confirm("আপনি কি ₹১ বেট করতে চান?");
+        if(bet) {
+            if(state.user.balance < 1) return alert("ব্যালেন্স নেই! রিচার্জ করুন।");
+            
+            // 80% Loss for User (Admin Profit)
+            let win = Math.random() > 0.8;
+            if(win) {
+                state.user.balance += 2;
+                state.admin.totalLoss += 2;
+                alert("আপনি জিতেছেন! ₹২ অ্যাড হয়েছে।");
+            } else {
+                state.user.balance -= 1;
+                state.admin.totalProfit += 1;
+                alert("আপনি হেরে গেছেন। আবার চেষ্টা করুন।");
+            }
+            updateUI();
+        }
+    }
+
+    // --- RECHARGE SYSTEM ---
+    const amounts = [50, 100, 200, 500, 1000, 5000, 10000, 15000, 20000];
+    const rDiv = document.getElementById('recharge-btns');
+    amounts.forEach(amt => {
+        rDiv.innerHTML += `<div class="game-box" style="height:60px; line-height:60px; background:var(--gold); color:black;" onclick="selectAmt(${amt})">₹${amt}</div>`;
+    });
+
+    let selectedAmt = 0;
+    function selectAmt(amt) {
+        selectedAmt = amt;
+        document.getElementById('display-upi').innerText = state.admin.upi;
+        alert("Amount Selected: ₹" + amt);
+    }
+
+    function completePayment() {
+        if(selectedAmt === 0) return alert("টাকা সিলেক্ট করুন!");
+        window.open(`whatsapp://send?text=RECHARGE_REQUEST%0AID:${state.user.phone}%0AAmount:${selectedAmt}%0APlease_Approve`);
+    }
+
+    // --- ADMIN PANEL FUNCTIONS ---
+    function adminAccess() {
+        let p = prompt("Admin Password:");
+        if(p === "787648255") showLayer('admin-layer');
+        else alert("Wrong Password!");
+    }
+
+    function saveSettings() {
+        state.admin.upi = document.getElementById('admin-upi-input').value;
+        alert("UPI ID Updated!");
+    }
+
+    function adminAddMoney() {
+        let phone = document.getElementById('target-phone').value;
+        let amt = parseFloat(document.getElementById('add-amt').value);
+        if(phone === state.user.phone) {
+            state.user.balance += amt;
+            state.admin.totalDeposit += amt;
+            updateUI();
+            alert("টাকা সফলভাবে যোগ হয়েছে!");
+        } else {
+            alert("ইউজার পাওয়া যায়নি!");
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('user-bal').innerText = state.user.balance.toFixed(2);
+        document.getElementById('admin-total-dep').innerText = "₹" + state.admin.totalDeposit;
+        document.getElementById('admin-profit').innerText = "₹" + (state.admin.totalProfit - state.admin.totalLoss);
+    }
+</script>
+</body>
+</html>
